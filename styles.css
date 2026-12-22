@@ -63,7 +63,6 @@ h1, h2 { font-family: var(--display); letter-spacing: -0.015em; }
 .fine { margin: 18px 0 0; font-size: 14px; color: var(--muted); }
 .tiles { flex: 1 1 400px; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .tile { border-radius: 20px; padding: 22px; min-height: 170px; display: flex; flex-direction: column; justify-content: space-between; font-family: var(--display); font-weight: 700; font-size: 21px; text-decoration: none; }
-.tile:nth-child(even) { margin-top: 36px; }
 .tile-green { background: var(--green); color: var(--ground); }
 .tile-amber { background: var(--amber); color: var(--ink); }
 .tile-dark { background: var(--ink); color: var(--ground); }
@@ -187,7 +186,6 @@ legend { font-weight: 600; font-size: 15px; margin-bottom: 10px; padding: 0; }
 .site-footer nav { display: flex; gap: 20px; }
 
 @media (max-width: 600px) {
-  .tile:nth-child(even) { margin-top: 0; }
   .type-grid { grid-template-columns: 1fr; }
   .form-card { padding: 20px; }
 }
