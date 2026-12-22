@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Sponsor Domain – find sponsors for athletes, events, creators and students</title>
+<meta name="description" content="Athletes, teams, events, creators and students list their details once for NZ$10. Businesses browse for free and get in touch directly.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="/styles.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+<script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap site-header">
+  <a class="brand" href="/"><img src="/favicon.svg" width="32" height="32" alt="">The Sponsor Domain</a>
+  <nav class="nav" aria-label="Main">
+    <a href="#browse">Browse</a>
+    <a href="#map-section">Map</a>
+    <a href="#how">How it works</a>
+    <a href="#sponsors">For sponsors</a>
+    <a class="btn btn-dark" href="/list.html">List yourself – NZ$10</a>
+  </nav>
+</header>
+
+<main id="main">
+<section class="wrap hero">
+  <div class="hero-text">
+    <p class="eyebrow">The sponsorship noticeboard</p>
+    <h1>Get seen by the people who want to back you.</h1>
+    <p class="lede">Athletes, teams, events, creators and students list their details once. Businesses browse, filter and get in touch directly. No agents, no commission.</p>
+    <div class="actions">
+      <a class="btn btn-green btn-lg" href="/list.html">Create my listing</a>
+      <a class="btn btn-outline btn-lg" href="#browse">Browse sponsees</a>
+    </div>
+    <p class="fine">One-off NZ$10 · your listing stays up for 12 months</p>
+  </div>
+  <div class="tiles">
+    <a class="tile tile-green" href="/?cat=Athletes%20%26%20teams#browse">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
+      Athletes &amp; teams</a>
+    <a class="tile tile-amber" href="/?cat=Events%20%26%20community#browse">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      Events &amp; community</a>
+    <a class="tile tile-dark" href="/?cat=Creators#browse">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>
+      Creators</a>
+    <a class="tile tile-white" href="/?cat=Students%20%26%20researchers#browse">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>
+      Students &amp; researchers</a>
+  </div>
+</section>
+
+<section id="browse" class="band">
+  <div class="wrap section">
+    <div class="row-between">
+      <div>
+        <h2>Browse sponsees</h2>
+        <p class="section-sub">Find sponsees on the map, or filter and search the list.</p>
+      </div>
+      <label class="search" for="q">Search
+        <input id="q" type="search" placeholder="Sport, town, cause…" autocomplete="off">
+      </label>
+    </div>
+    <div id="filters" class="filters" role="group" aria-label="Filter by category"></div>
+    <div id="map-section" class="map-wrap">
+      <div id="map" role="region" aria-label="World map of sponsees. Each pin opens a sponsee’s profile."></div>
+      <div id="map-empty" class="map-overlay hidden"><p>No sponsees on the map yet. <a href="/list.html">Be the first.</a></p></div>
+      <ul class="legend" aria-label="Map key">
+        <li><span style="background:#0F6B4B"></span>Athletes &amp; teams</li>
+        <li><span style="background:#C77D12"></span>Events &amp; community</li>
+        <li><span style="background:#15171A"></span>Creators</li>
+        <li><span style="background:#5B6BD6"></span>Students &amp; researchers</li>
+      </ul>
+    </div>
+    <div id="cards" class="cards" aria-live="polite"></div>
+    <div id="empty" class="empty hidden">
+      <h3>Be one of the first listed</h3>
+      <p>The Sponsor Domain is just opening. Add your details now and you’ll be near the top when sponsors start browsing.</p>
+      <a class="btn btn-green" href="/list.html">Create my listing</a>
+    </div>
+    <div id="no-match" class="empty hidden">
+      <h3>No matches yet</h3>
+      <p>Try another category or a different search word.</p>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="wrap section">
+  <h2>How it works</h2>
+  <div class="how">
+    <div><p class="num">01</p><h3>Fill in your details</h3><p>Who you are, what you do, your audience or results, and what support you’re after.</p></div>
+    <div><p class="num">02</p><h3>Pay NZ$10, once</h3><p>Secure payment through Stripe. The small fee keeps listings genuine and the site ad-free.</p></div>
+    <div><p class="num">03</p><h3>Sponsors contact you</h3><p>We check your listing and put it live. Sponsors get in touch directly, and you keep 100% of any deal.</p></div>
+  </div>
+</section>
+
+<section id="sponsors" class="dark-band">
+  <div class="wrap section row-between" style="align-items:center">
+    <div style="flex:1 1 480px;min-width:0">
+      <h2>Looking to sponsor?</h2>
+      <p class="lede" style="color:#C9CBCF">Browsing is always free for businesses. Find local talent, causes and events that fit your brand, then reach out directly.</p>
+    </div>
+    <a class="btn btn-amber btn-lg" href="#browse">Start browsing</a>
+  </div>
+</section>
+</main>
+
+<footer class="wrap site-footer">
+  <span>© <span id="year">2026</span> The Sponsor Domain · thesponsordomain.com</span>
+  <nav aria-label="Footer"><a href="/terms.html">Terms</a><a href="/terms.html#privacy">Privacy</a><a href="mailto:hello@thesponsordomain.com">Contact</a></nav>
+</footer>
+</body>
+</html>

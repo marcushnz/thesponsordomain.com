@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sponsee profile – The Sponsor Domain</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap site-header">
+  <a class="brand" href="/"><img src="/favicon.svg" width="32" height="32" alt="">The Sponsor Domain</a>
+  <nav class="nav" aria-label="Main"><a href="/#browse">← All sponsees</a><a class="btn btn-dark" href="/list.html">List yourself – NZ$10</a></nav>
+</header>
+
+<main id="main" class="wrap narrow" style="padding-top:24px;padding-bottom:80px">
+  <article id="profile" class="form-card hidden">
+    <div class="card-head" style="gap:18px">
+      <div id="p-avatar" class="avatar avatar-lg"></div>
+      <div><h1 id="p-name" style="font-size:clamp(30px,4vw,40px);line-height:1.1"></h1><p id="p-meta" class="where" style="font-size:16px;color:var(--muted);margin:6px 0 0"></p></div>
+    </div>
+    <p id="p-about" style="margin:0;font-size:17px;line-height:1.65;color:var(--ink-2);white-space:pre-line"></p>
+    <div class="boxes">
+      <div class="box box-amber"><p class="label">Seeking</p><p id="p-seeking"></p></div>
+      <div class="box box-green"><p class="label">Offering sponsors</p><p id="p-offering"></p></div>
+    </div>
+    <div style="border-top:1px solid var(--line);padding-top:20px;display:flex;flex-direction:column;gap:8px">
+      <p style="margin:0;font-weight:600">Get in touch</p>
+      <p id="p-contact" style="margin:0;font-size:17px;word-break:break-word"></p>
+      <p id="p-web-row" class="hidden" style="margin:0">Website: <a id="p-web" href="#" target="_blank" rel="noopener nofollow ugc"></a></p>
+    </div>
+    <div class="actions" style="margin-top:4px"><button id="p-share" type="button" class="btn btn-outline">Copy link to this profile</button></div>
+  </article>
+
+  <div id="not-found" class="empty hidden">
+    <h3>Listing not found</h3>
+    <p>It may have expired, or the link may be wrong.</p>
+    <a class="btn btn-green" href="/#browse">Browse all sponsees</a>
+  </div>
+</main>
+
+<footer class="wrap site-footer">
+  <span>© <span id="year">2026</span> The Sponsor Domain</span>
+  <nav aria-label="Footer"><a href="/terms.html">Terms</a><a href="/terms.html#privacy">Privacy</a><a href="mailto:hello@thesponsordomain.com">Contact</a></nav>
+</footer>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check and pay – The Sponsor Domain</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap site-header">
+  <a class="brand" href="/"><img src="/favicon.svg" width="32" height="32" alt="">The Sponsor Domain</a>
+  <nav class="nav" aria-label="Main"><a href="/list.html">← Edit details</a></nav>
+</header>
+
+<main id="main" class="wrap" style="padding-bottom:80px">
+  <h1 style="font-size:clamp(38px,5vw,52px);line-height:1.05">Check and pay</h1>
+  <p class="lede" style="font-size:18px;margin-top:12px">Your details have been saved. This is roughly how sponsors will see your listing.</p>
+  <div class="steps"><span class="step done">✓ Your details</span><span class="step now">2 · Payment</span><span class="step">3 · Done</span></div>
+
+  <div class="split" style="margin-top:28px">
+    <section class="split-main form-card" aria-label="Listing preview">
+      <p class="eyebrow" style="margin:0;color:var(--muted)">Listing preview</p>
+      <article id="preview" class="card" style="padding:24px;gap:16px">
+        <div class="card-head">
+          <div id="pv-avatar" class="avatar avatar-lg"></div>
+          <div><h2 id="pv-name" style="font-family:var(--body);font-size:24px;font-weight:600;letter-spacing:0"></h2><p id="pv-meta" class="where" style="font-size:15px"></p></div>
+        </div>
+        <p id="pv-about" style="font-size:16px;white-space:pre-line"></p>
+        <div class="boxes">
+          <div class="box box-amber"><p class="label">Seeking</p><p id="pv-seeking"></p></div>
+          <div class="box box-green"><p class="label">Offering sponsors</p><p id="pv-offering"></p></div>
+        </div>
+        <p style="font-size:14px;color:var(--muted)">Contact shown to sponsors: <strong id="pv-contact" style="color:var(--ink)"></strong></p>
+      </article>
+      <p id="no-draft" class="hidden">We received your details. You can carry on to payment.</p>
+      <a href="/list.html" style="font-weight:600;text-decoration:none">Something wrong? Go back and edit</a>
+    </section>
+
+    <aside class="split-side">
+      <div class="note-card" style="padding:28px">
+        <p class="eyebrow" style="margin:0;color:var(--muted)">Order summary</p>
+        <div style="margin-top:16px;display:flex;justify-content:space-between;gap:12px"><span>Sponsee listing, 12 months</span><span style="font-weight:600">NZ$10.00</span></div>
+        <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline"><span style="font-weight:600;color:var(--ink)">Total</span><span style="font-family:var(--display);font-weight:700;font-size:32px;color:var(--ink)">NZ$10</span></div>
+        <a id="pay-btn" class="btn btn-green btn-lg" style="width:100%;margin-top:22px" href="#">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+          Pay NZ$10 securely</a>
+        <p style="margin:12px 0 0;font-size:14px;text-align:center">You’ll go to Stripe’s secure checkout, then come straight back here.</p>
+      </div>
+      <div class="note-card"><strong>Paying is simple</strong>Card, Apple Pay or Google Pay, handled by Stripe. We never see your card details. Stripe emails your receipt.</div>
+    </aside>
+  </div>
+</main>
+
+<footer class="wrap site-footer">
+  <span>© <span id="year">2026</span> The Sponsor Domain</span>
+  <nav aria-label="Footer"><a href="/terms.html">Terms</a><a href="/terms.html#privacy">Privacy</a><a href="mailto:hello@thesponsordomain.com">Contact</a></nav>
+</footer>
+</body>
+</html>

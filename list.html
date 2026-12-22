@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create your listing – The Sponsor Domain</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap site-header">
+  <a class="brand" href="/"><img src="/favicon.svg" width="32" height="32" alt="">The Sponsor Domain</a>
+  <nav class="nav" aria-label="Main"><a href="/#browse">← Back to browse</a></nav>
+</header>
+
+<main id="main" class="wrap" style="padding-bottom:80px">
+  <h1 style="font-size:clamp(38px,5vw,52px);line-height:1.05">Create your listing</h1>
+  <p class="lede" style="font-size:18px;margin-top:12px">Takes about five minutes. Nothing is charged until the next step.</p>
+  <div class="steps"><span class="step now">1 · Your details</span><span class="step">2 · Payment</span><span class="step">3 · Done</span></div>
+
+  <div class="split" style="margin-top:28px">
+    <div class="split-main">
+      <form id="listing-form" class="form-card" name="listing" method="POST" action="/pay.html" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data" novalidate>
+        <input type="hidden" name="form-name" value="listing">
+        <input type="hidden" name="listing_id" value="">
+        <p class="hidden"><label>Leave this empty: <input name="bot-field"></label></p>
+
+        <fieldset>
+          <legend>I am a…</legend>
+          <div class="type-grid">
+            <label class="type-option"><input type="radio" name="category" value="Athletes & teams" required checked><span>Athlete / team</span></label>
+            <label class="type-option"><input type="radio" name="category" value="Events & community"><span>Event / community group</span></label>
+            <label class="type-option"><input type="radio" name="category" value="Creators"><span>Creator</span></label>
+            <label class="type-option"><input type="radio" name="category" value="Students & researchers"><span>Student / researcher</span></label>
+          </div>
+        </fieldset>
+
+        <div class="grid-2">
+          <label class="field">Name / team / event
+            <input type="text" name="name" required maxlength="80" placeholder="e.g. Eastside Under-17 Rugby">
+          </label>
+          <label class="field">Town / city and country
+            <input type="text" name="region" required maxlength="80" placeholder="e.g. Auckland, New Zealand">
+          </label>
+        </div>
+
+        <label class="field">About you
+          <small>Who you are, what you’ve achieved, who follows or attends.</small>
+          <textarea name="about" required maxlength="1200" rows="5"></textarea>
+        </label>
+
+        <div class="grid-2">
+          <label class="field">What support are you seeking?
+            <input type="text" name="seeking" required maxlength="120" placeholder="e.g. travel, uniforms, equipment">
+          </label>
+          <label class="field">What can you offer a sponsor?
+            <input type="text" name="offering" required maxlength="160" placeholder="e.g. logo on kit, social posts">
+          </label>
+        </div>
+
+        <label class="field">Contact details to show sponsors
+          <small>Shown on your public listing: an email, phone number or social handle.</small>
+          <input type="text" name="public_contact" required maxlength="120" placeholder="e.g. sponsorship@eastsiderugby.nz">
+        </label>
+
+        <div class="grid-2">
+          <label class="field">Your email (private)
+            <small>For your receipt and listing updates. Not shown publicly.</small>
+            <input type="email" name="email" required autocomplete="email" placeholder="you@example.com">
+          </label>
+          <label class="field" style="justify-content:flex-end">Website or social link (optional)
+            <input type="url" name="website" placeholder="https://">
+          </label>
+        </div>
+
+        <label class="field">Photo or logo (optional)
+          <small>JPG or PNG, under 5 MB.</small>
+          <input type="file" name="photo" accept="image/jpeg,image/png,image/webp">
+        </label>
+
+        <label class="check"><input type="checkbox" name="agree" value="yes" required>
+          <span>I agree to the <a href="/terms.html" target="_blank" rel="noopener">listing terms</a>. If I’m under 18, a parent or guardian is creating this listing with me.</span>
+        </label>
+
+        <p id="form-error" class="error hidden" role="alert">Please fill in the highlighted fields.</p>
+        <button type="submit" class="btn btn-green btn-lg" style="align-self:flex-start">Continue to payment – NZ$10</button>
+      </form>
+    </div>
+
+    <aside class="split-side">
+      <div class="price-card">
+        <p class="eyebrow" style="margin:0">Listing fee</p>
+        <p class="price">NZ$10</p>
+        <p style="margin:6px 0 0;color:#C9CBCF">One-off payment</p>
+        <ul class="ticks">
+          <li>Listed for 12 months</li>
+          <li>Changes made on request</li>
+          <li>Sponsors contact you directly</li>
+          <li>No commission on any deal</li>
+        </ul>
+      </div>
+      <div class="note-card"><strong>Secure payment</strong>Card, Apple Pay or Google Pay, processed by Stripe. We never see or store your card number.</div>
+    </aside>
+  </div>
+</main>
+
+<footer class="wrap site-footer">
+  <span>© <span id="year">2026</span> The Sponsor Domain</span>
+  <nav aria-label="Footer"><a href="/terms.html">Terms</a><a href="/terms.html#privacy">Privacy</a><a href="mailto:hello@thesponsordomain.com">Contact</a></nav>
+</footer>
+</body>
+</html>

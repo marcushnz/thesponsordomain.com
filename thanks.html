@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment received – The Sponsor Domain</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap site-header">
+  <a class="brand" href="/"><img src="/favicon.svg" width="32" height="32" alt="">The Sponsor Domain</a>
+  <nav class="nav" aria-label="Main"><a href="/#browse">Browse sponsees</a></nav>
+</header>
+
+<main id="main" class="wrap narrow" style="padding-top:32px;padding-bottom:80px;text-align:center">
+  <div style="width:88px;height:88px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto">
+    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+  </div>
+  <div class="steps" style="justify-content:center"><span class="step done">✓ Your details</span><span class="step done">✓ Payment</span><span class="step now">3 · Done</span></div>
+  <h1 style="margin-top:20px;font-size:clamp(38px,5vw,56px);line-height:1.05">Thank you, <span id="thanks-name">you’re all set</span>!</h1>
+  <p class="lede" style="margin:16px auto 0">Your NZ$10 payment went through and Stripe has emailed your receipt. We’ll check your listing and put it live within one business day, then email you when it’s up.</p>
+
+  <div class="note-card" style="margin-top:32px;text-align:left">
+    <strong>Your listing’s address, once live</strong>
+    <span id="future-link" style="word-break:break-all"></span>
+  </div>
+
+  <div class="how" style="text-align:left;margin-top:20px">
+    <div><h3 style="margin-top:0">Listed for 12 months</h3><p>We’ll email you before it expires.</p></div>
+    <div><h3 style="margin-top:0">Sponsors contact you</h3><p>Using the contact details you chose to show.</p></div>
+    <div><h3 style="margin-top:0">Need a change?</h3><p>Just reply to your confirmation email.</p></div>
+  </div>
+
+  <div class="actions" style="justify-content:center">
+    <a class="btn btn-outline btn-lg" href="/#browse">Back to browse</a>
+  </div>
+</main>
+
+<footer class="wrap site-footer">
+  <span>© <span id="year">2026</span> The Sponsor Domain</span>
+  <nav aria-label="Footer"><a href="/terms.html">Terms</a><a href="/terms.html#privacy">Privacy</a><a href="mailto:hello@thesponsordomain.com">Contact</a></nav>
+</footer>
+</body>
+</html>
