@@ -1,6 +1,6 @@
 # The Sponsor Domain — setup guide
 
-A simple website: sponsees fill in a form, pay NZ$10 through Stripe, and you approve their listing.
+A simple website: sponsees fill in a form, pay US$10 through Stripe, and you approve their listing.
 No database or server code. Netlify Forms stores the form entries and Stripe takes the payments.
 
 ## 1. Put the site on GitHub and Netlify (same as Good News Web)
@@ -18,7 +18,7 @@ Add them where you bought the domain (or switch to Netlify's nameservers). HTTPS
 
 ## 3. Set up Stripe
 
-1. Stripe dashboard → **Product catalogue → Add product**: "Sponsee listing (12 months)", **NZ$10.00, one-off**.
+1. Stripe dashboard → **Product catalogue → Add product**: "Sponsee listing (12 months)", **US$10.00, one-off**.
 2. **Payment Links → New**: choose that product.
 3. Under **After payment**, choose **Don't show confirmation page → redirect to your website** and enter
    `https://thesponsordomain.com/thanks.html`

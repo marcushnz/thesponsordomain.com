@@ -1,9 +1,9 @@
 /* The Sponsor Domain — site script
  *
  * ONE THING TO SET: paste your Stripe Payment Link below (Stripe dashboard →
- * Payment Links → your NZ$10 listing product → Copy link).
+ * Payment Links → your US$10 listing product → Copy link).
  */
-const STRIPE_PAYMENT_LINK = 'https://buy.stripe.com/REPLACE_WITH_YOUR_LINK';
+const STRIPE_PAYMENT_LINK = 'https://buy.stripe.com/8x27sKgBbaL94Hg5h99Ve01';
 
 const CATEGORIES = ['Athletes & teams', 'Events & community', 'Creators', 'Students & researchers'];
 const TINTS = { 'Athletes & teams': '#0F6B4B', 'Events & community': '#C77D12', 'Creators': '#15171A', 'Students & researchers': '#5B6BD6' };
