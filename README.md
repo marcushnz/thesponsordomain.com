@@ -36,7 +36,8 @@ When a new entry arrives:
 1. Check that Stripe shows a payment with the same listing ID (Stripe → Payments → open it → *Client reference ID*).
 2. Read the entry in Netlify (**Forms → listing**). If there's a photo, click to open it, save it, and upload it to the
    `photos/` folder on GitHub (name it after the listing ID, e.g. `eastside-u17-rugby-k3f9.jpg`).
-3. In GitHub, edit `listings.json` and add the listing (copy the example below). Commit, and it's live in about a minute.
+3. In GitHub, edit `listings.json` and add the listing (copy the example below). Commit, and it shows on the site within about 5 minutes.
+   This uses **no Netlify credits**: the site reads `listings.json` and `photos/` straight from GitHub, and Netlify skips publishing when only those files (or this README) change.
 4. Email the sponsee to say they're live, with their link: `https://thesponsordomain.com/profile.html?id=THE-LISTING-ID`
 
 If you decline a listing, refund the payment in Stripe (Payments → the payment → Refund).
@@ -76,6 +77,6 @@ If you decline a listing, refund the payment in Stripe (Payments → the payment
 
 - In `terms.html`, replace **[YOUR NAME OR BUSINESS NAME]**, and have the terms checked if you want legal certainty.
 - The site uses **hello@thesponsordomain.com** as the contact address. Set up that address (or email forwarding) with your domain provider, or change it in the footers and `terms.html`.
-- Netlify's free plan includes 100 form submissions a month.
+- Form submissions don't use Netlify credits. Publishing changes to the pages or design does (15 credits each), so bundle design changes into one commit.
 - The map uses free OpenStreetMap tiles, which is fine for a site of this size. If it grows to heavy traffic,
   switch to a paid tile provider (one line in `app.js`).
