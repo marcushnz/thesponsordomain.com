@@ -50,6 +50,11 @@ async function loadListings() {
   try {
     let data;
     try {
+      // GitHub API: always up to date (raw.githubusercontent.com can serve a stale cached copy)
+      const res = await fetch('https://api.github.com/repos/marcushnz/thesponsordomain.com/contents/listings.json?ref=main', { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' } });
+      if (!res.ok) throw new Error('GitHub API ' + res.status);
+      data = await res.json();
+    } catch (e0) { try {
       const res = await fetch(DATA_BASE + 'listings.json', { cache: 'no-store' });
       if (!res.ok) throw new Error('GitHub ' + res.status);
       data = await res.json();
@@ -58,7 +63,7 @@ async function loadListings() {
       const res = await fetch('/listings.json', { cache: 'no-store' });
       if (!res.ok) return [];
       data = await res.json();
-    }
+    } }
     const today = new Date().toISOString().slice(0, 10);
     return (Array.isArray(data) ? data : []).filter((l) => !l.expires || l.expires >= today);
   } catch (e) { return []; }
