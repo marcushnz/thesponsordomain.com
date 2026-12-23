@@ -29,7 +29,20 @@ Add them where you bought the domain (or switch to Netlify's nameservers). HTTPS
 The site adds each listing's ID to the Stripe payment as the **client reference ID**,
 so you can match a payment in Stripe with the form entry in Netlify (both show the same `listing_id`).
 
-## 4. Approving a listing
+## 4. Approving a listing (the easy way)
+
+Open your private admin link (bookmark it; keep it private). It shows each new sign-up with
+its details and whether Stripe has a payment for it. Click **Approve** and it's on the site
+straight away, with a map pin. **Reject** deletes the sign-up (refund them in Stripe if they paid).
+**Remove from site** takes a live listing down.
+
+The admin page needs two settings in Netlify (**Site configuration → Environment variables**):
+`NETLIFY_TOKEN` (Netlify → User settings → Applications → Personal access tokens) and
+`GITHUB_TOKEN` (GitHub → Settings → Developer settings → Fine-grained tokens, access to this
+repository only, Contents: Read and write). Optional: `STRIPE_KEY`, a Stripe restricted key with
+Checkout Sessions: Read, to show "Paid ✓".
+
+## 4b. Approving a listing by hand
 
 When a new entry arrives:
 

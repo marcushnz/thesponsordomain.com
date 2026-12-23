@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin – The Sponsor Domain</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<style>
+  .sub { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 12px; }
+  .sub dl { display: grid; grid-template-columns: 150px 1fr; gap: 6px 14px; margin: 0; font-size: 15px; }
+  .sub dt { font-weight: 600; color: var(--muted); }
+  .sub dd { margin: 0; white-space: pre-line; word-break: break-word; }
+  .badge { font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+  .b-paid { background: var(--green-tint); color: var(--green-dark); }
+  .b-unpaid { background: #FBE4E1; color: #8A2318; }
+  .b-unknown { background: #ECECEC; color: #444; }
+  .b-live { background: var(--ink); color: var(--ground); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .btn-red { border-color: #A3261B; color: #A3261B; background: #fff; }
+  .btn-red:hover { background: #A3261B; color: #fff; }
+  #msg { min-height: 24px; font-weight: 600; }
+  @media (max-width: 600px) { .sub dl { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="wrap site-header">
+  <a class="brand" href="/"><img src="/favicon.svg" width="32" height="32" alt="">The Sponsor Domain</a>
+  <nav class="nav" aria-label="Admin"><span style="padding:12px;color:var(--muted);font-weight:600">Admin</span></nav>
+</header>
+
+<main class="wrap narrow" style="padding-bottom:80px">
+  <h1 style="font-size:40px">Listings to approve</h1>
+
+  <p id="nokey" class="hidden" style="margin-top:20px">Open this page using your private admin link.</p>
+
+  <div id="panel" class="hidden">
+    <div class="row" style="margin-top:16px;justify-content:space-between">
+      <p id="msg" role="status" aria-live="polite"></p>
+      <button id="refresh" class="btn btn-outline" type="button">Refresh</button>
+    </div>
+    <h2 style="font-size:26px;margin-top:20px">Waiting for approval</h2>
+    <div id="pending" style="display:flex;flex-direction:column;gap:16px;margin-top:14px"></div>
+    <h2 style="font-size:26px;margin-top:40px">On the site now</h2>
+    <div id="live" style="display:flex;flex-direction:column;gap:10px;margin-top:14px"></div>
+  </div>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let key = '';
+const fromLink = new URLSearchParams(location.hash.slice(1)).get('key');
+try { if (fromLink) localStorage.setItem('tsd-admin-key', fromLink); key = fromLink || localStorage.getItem('tsd-admin-key') || ''; } catch (e) { key = fromLink || ''; }
+
+async function call(action, extra = {}) {
+  const res = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, action, ...extra }) });
+  const body = await res.json().catch(() => ({ error: 'Server error ' + res.status }));
+  if (!res.ok) throw Object.assign(new Error(body.error || 'Error'), { status: res.status });
+  return body;
+}
+const say = (t) => { $('#msg').textContent = t; };
+
+function paidBadge(p) {
+  if (p === true) return '<span class="badge b-paid">Paid ✓</span>';
+  if (p === false) return '<span class="badge b-unpaid">No payment found</span>';
+  return '<span class="badge b-unknown">Payment: check Stripe</span>';
+}
+
+async function load() {
+  say('Loading…');
+  try {
+    const r = await call('list');
+    $('#panel').classList.remove('hidden');
+    const pending = r.submissions.filter((s) => !s.live);
+    $('#pending').innerHTML = pending.length ? pending.map((s) => `
+      <article class="sub">
+        <div class="row" style="justify-content:space-between">
+          <h3 style="font-size:20px;margin:0">${esc(s.data.name || '(no name)')}</h3>
+          <div class="row">${paidBadge(s.paid)}<span class="badge b-unknown">${esc(new Date(s.received).toLocaleString('en-NZ'))}</span></div>
+        </div>
+        <dl>
+          <dt>Category</dt><dd>${esc(s.data.category)}</dd>
+          <dt>Location</dt><dd>${esc(s.data.region)}</dd>
+          <dt>About</dt><dd>${esc(s.data.about)}</dd>
+          <dt>Seeking</dt><dd>${esc(s.data.seeking)}</dd>
+          <dt>Offering</dt><dd>${esc(s.data.offering)}</dd>
+          <dt>Public contact</dt><dd>${esc(s.data.public_contact)}</dd>
+          <dt>Private email</dt><dd>${esc(s.data.email)}</dd>
+          <dt>Website</dt><dd>${esc(s.data.website || '—')}</dd>
+          <dt>Photo</dt><dd>${s.photo ? `<a href="${esc(s.photo)}" target="_blank" rel="noopener">View photo</a>` : '—'}</dd>
+          <dt>Listing ID</dt><dd>${esc(s.id)}</dd>
+        </dl>
+        <div class="row">
+          <button class="btn btn-green" data-approve="${esc(s.sid)}" type="button">Approve – put it on the site</button>
+          <button class="btn btn-red" data-reject="${esc(s.sid)}" data-name="${esc(s.data.name)}" type="button">Reject &amp; delete</button>
+        </div>
+      </article>`).join('') : '<p>Nothing waiting. New sign-ups appear here.</p>';
+    $('#live').innerHTML = r.live.length ? r.live.map((l) => `
+      <div class="sub" style="padding:14px 18px">
+        <div class="row" style="justify-content:space-between">
+          <span><strong>${esc(l.name)}</strong> · ${esc(l.region)} <span class="badge b-live">until ${esc(l.expires || '—')}</span></span>
+          <span class="row"><a href="/profile.html?id=${encodeURIComponent(l.id)}" target="_blank" rel="noopener">View</a>
+          <button class="btn btn-red" data-remove="${esc(l.id)}" data-name="${esc(l.name)}" type="button" style="min-height:40px">Remove from site</button></span>
+        </div>
+      </div>`).join('') : '<p>No listings on the site yet.</p>';
+    say(pending.length ? pending.length + ' waiting for approval.' : 'All caught up.');
+  } catch (e) {
+    if (e.status === 401) { try { localStorage.removeItem('tsd-admin-key'); } catch (x) {} $('#panel').classList.add('hidden'); $('#nokey').classList.remove('hidden'); }
+    else { $('#panel').classList.remove('hidden'); say('Problem: ' + e.message); }
+  }
+}
+$('#refresh').addEventListener('click', load);
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-approve],button[data-reject],button[data-remove]');
+  if (!b) return;
+  b.disabled = true;
+  try {
+    if (b.dataset.approve) { say('Approving…'); const r = await call('approve', { sid: b.dataset.approve }); say('Approved and live' + (r.pin ? ', with a map pin.' : ' (no map pin: location not found).')); }
+    if (b.dataset.reject) { if (!confirm('Reject and delete the sign-up from ' + b.dataset.name + '? This can’t be undone. Refund them in Stripe if they paid.')) { b.disabled = false; return; } await call('reject', { sid: b.dataset.reject }); say('Rejected.'); }
+    if (b.dataset.remove) { if (!confirm('Take ' + b.dataset.name + ' off the site?')) { b.disabled = false; return; } await call('remove', { id: b.dataset.remove }); say('Removed from the site.'); }
+    load();
+  } catch (err) { say('Problem: ' + err.message); b.disabled = false; }
+});
+if (key) load(); else $('#nokey').classList.remove('hidden');
+</script>
+</body>
+</html>
