@@ -9,6 +9,11 @@ const CATEGORIES = ['Athletes & teams', 'Events & community', 'Creators', 'Stude
 const TINTS = { 'Athletes & teams': '#0F6B4B', 'Events & community': '#C77D12', 'Creators': '#15171A', 'Students & researchers': '#5B6BD6' };
 const DRAFT_KEY = 'tsd-draft';
 
+/* Approved listings and their photos are read straight from GitHub, so approving a
+ * sponsee (editing listings.json or adding a photo) needs no Netlify deploy and uses
+ * no Netlify credits. New listings appear within about 5 minutes. */
+const DATA_BASE = 'https://raw.githubusercontent.com/marcushnz/thesponsordomain.com/main/';
+
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const initials = (name) => String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
@@ -25,9 +30,17 @@ function safeUrl(u) {
   try { const url = new URL(u); return (url.protocol === 'https:' || url.protocol === 'http:') ? url.href : ''; } catch (e) { return ''; }
 }
 
+function photoUrl(p) {
+  const s = String(p || '').trim();
+  if (!s) return '';
+  const m = s.match(/^\/?(photos\/[A-Za-z0-9._-]+)$/);
+  if (m) return DATA_BASE + m[1];
+  return safeUrl(s);
+}
+
 function avatarHtml(l, cls = 'avatar') {
   const tint = TINTS[l.category] || '#0F6B4B';
-  const img = safeUrl(l.photo);
+  const img = photoUrl(l.photo);
   return img
     ? `<div class="${cls}" style="background:${tint}"><img src="${esc(img)}" alt=""></div>`
     : `<div class="${cls}" style="background:${tint}" aria-hidden="true">${esc(initials(l.name))}</div>`;
@@ -35,9 +48,17 @@ function avatarHtml(l, cls = 'avatar') {
 
 async function loadListings() {
   try {
-    const res = await fetch('/listings.json', { cache: 'no-store' });
-    if (!res.ok) return [];
-    const data = await res.json();
+    let data;
+    try {
+      const res = await fetch(DATA_BASE + 'listings.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error('GitHub ' + res.status);
+      data = await res.json();
+    } catch (e) {
+      // Fallback: the copy published with the site
+      const res = await fetch('/listings.json', { cache: 'no-store' });
+      if (!res.ok) return [];
+      data = await res.json();
+    }
     const today = new Date().toISOString().slice(0, 10);
     return (Array.isArray(data) ? data : []).filter((l) => !l.expires || l.expires >= today);
   } catch (e) { return []; }
