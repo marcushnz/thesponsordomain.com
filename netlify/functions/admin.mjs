@@ -195,6 +195,11 @@ export default async (req) => {
       const next = list.filter((l) => l.id !== id);
       if (next.length === list.length) return json(404, { error: 'Not on the site' });
       await writeListings(next, sha, 'Remove listing: ' + id);
+      // Also delete the original sign-up so it doesn't reappear under "Waiting for approval"
+      try {
+        const subs = await listingSubmissions();
+        for (const s of subs) if (listingId(s) === id) await netlify('/submissions/' + encodeURIComponent(s.id), { method: 'DELETE' });
+      } catch (e) { /* listing is already off the site */ }
       return json(200, { ok: true });
     }
 

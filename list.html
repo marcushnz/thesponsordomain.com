@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
+<script data-goatcounter="https://thesponsordomain.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script src="/app.js" defer></script>
 </head>
 <body>
@@ -20,12 +21,12 @@
 
 <main id="main" class="wrap" style="padding-bottom:80px">
   <h1 style="font-size:clamp(38px,5vw,52px);line-height:1.05">Create your listing</h1>
-  <p class="lede" style="font-size:18px;margin-top:12px">Takes about five minutes. Nothing is charged until the next step.</p>
-  <div class="steps"><span class="step now">1 · Your details</span><span class="step">2 · Payment</span><span class="step">3 · Done</span></div>
+  <p class="lede" style="font-size:18px;margin-top:12px">Takes about five minutes. Listing is free until 30 June 2027.</p>
+  <div class="steps"><span class="step now">1 · Your details</span><span class="step">2 · Done</span></div>
 
   <div class="split" style="margin-top:28px">
     <div class="split-main">
-      <form id="listing-form" class="form-card" name="listing" method="POST" action="/pay.html" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data" novalidate>
+      <form id="listing-form" class="form-card" name="listing" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data" novalidate>
         <input type="hidden" name="form-name" value="listing">
         <input type="hidden" name="listing_id" value="">
         <p class="hidden"><label>Leave this empty: <input name="bot-field"></label></p>
@@ -88,15 +89,15 @@
         </label>
 
         <p id="form-error" class="error hidden" role="alert">Please fill in the highlighted fields.</p>
-        <button type="submit" class="btn btn-green btn-lg" style="align-self:flex-start">Continue to payment – US$10</button>
+        <button type="submit" class="btn btn-green btn-lg" style="align-self:flex-start">Submit my free listing</button>
       </form>
     </div>
 
     <aside class="split-side">
       <div class="price-card">
         <p class="eyebrow" style="margin:0">Listing fee</p>
-        <p class="price">US$10</p>
-        <p style="margin:6px 0 0;color:#C9CBCF">One-off payment</p>
+        <p class="price">Free</p>
+        <p style="margin:6px 0 0;color:#C9CBCF">Until 30 June 2027</p>
         <ul class="ticks">
           <li>Listed for 12 months</li>
           <li>Changes made on request</li>
@@ -104,7 +105,7 @@
           <li>No commission on any deal</li>
         </ul>
       </div>
-      <div class="note-card"><strong>Secure payment</strong>Card, Apple Pay or Google Pay, processed by Stripe. We never see or store your card number.</div>
+      <div class="note-card"><strong>No payment needed</strong>Listings are free until 30 June 2027. We check every listing before it goes live and email you when it’s up.</div>
     </aside>
   </div>
 </main>

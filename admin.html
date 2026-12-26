@@ -122,7 +122,7 @@ document.addEventListener('click', async (e) => {
   try {
     if (b.dataset.approve) { say('Approving…'); const r = await call('approve', { sid: b.dataset.approve }); say('Approved and live' + (r.pin ? ', with a map pin.' : ' (no map pin: location not found).')); }
     if (b.dataset.reject) { if (!confirm('Reject and delete the sign-up from ' + b.dataset.name + '? This can’t be undone. Refund them in Stripe if they paid.')) { b.disabled = false; return; } await call('reject', { sid: b.dataset.reject }); say('Rejected.'); }
-    if (b.dataset.remove) { if (!confirm('Take ' + b.dataset.name + ' off the site?')) { b.disabled = false; return; } await call('remove', { id: b.dataset.remove }); say('Removed from the site.'); }
+    if (b.dataset.remove) { if (!confirm('Take ' + b.dataset.name + ' off the site and delete their sign-up?')) { b.disabled = false; return; } await call('remove', { id: b.dataset.remove }); say('Removed from the site.'); }
     load();
   } catch (err) { say('Problem: ' + err.message); b.disabled = false; }
 });
