@@ -1,12 +1,11 @@
 // The Sponsor Domain — admin function: list sign-ups, approve, reject, remove.
+// Approved listings and photos are kept in private Netlify Blobs storage (not on GitHub).
 // Settings (Netlify → Site configuration → Environment variables):
 //   NETLIFY_TOKEN   Netlify personal access token (reads form submissions)
-//   GITHUB_TOKEN    GitHub fine-grained token with Contents: read & write on this repo
-//   STRIPE_KEY      optional: Stripe restricted key with Checkout Sessions: read (shows "Paid")
 import crypto from 'node:crypto';
+import { getStore } from '@netlify/blobs';
 
 const SITE = 'thesponsordomain.netlify.app';
-const REPO = 'marcushnz/thesponsordomain.com';
 const FORM_NAME = 'listing';
 // Only the SHA-256 hash of the private admin key is stored here; the key itself is in the admin link.
 const ADMIN_KEY_HASH = 'bbc675a245e6cb0382e220353b96522975ab21a9698d39819e77d53e25bf1d5c';
@@ -30,35 +29,16 @@ async function netlify(path, opts = {}) {
   return res.status === 204 ? null : res.json();
 }
 
-async function github(path, opts = {}) {
-  const res = await fetch('https://api.github.com/repos/' + REPO + path, {
-    ...opts,
-    headers: {
-      Authorization: 'Bearer ' + process.env.GITHUB_TOKEN,
-      Accept: 'application/vnd.github+json',
-      'User-Agent': 'thesponsordomain-admin',
-      ...(opts.headers || {})
-    }
-  });
-  if (res.status === 404 && (!opts.method || opts.method === 'GET')) return null;
-  if (!res.ok) throw new Error('GitHub ' + res.status + ': ' + (await res.text()).slice(0, 200));
-  return res.json();
-}
+const listingsStore = () => getStore({ name: 'listings', consistency: 'strong' });
+const photoStore = () => getStore({ name: 'photos', consistency: 'strong' });
 
 async function readListings() {
-  const f = await github('/contents/listings.json?ref=main');
-  if (!f) return { list: [], sha: undefined };
-  const text = Buffer.from(f.content, 'base64').toString('utf8');
-  let list = [];
-  try { list = JSON.parse(text); } catch (e) { throw new Error('listings.json is not valid JSON'); }
-  return { list: Array.isArray(list) ? list : [], sha: f.sha };
+  const data = await listingsStore().get('all', { type: 'json' });
+  return { list: Array.isArray(data) ? data : [] };
 }
 
-async function writeListings(list, sha, message) {
-  const content = Buffer.from(JSON.stringify(list, null, 2) + '\n', 'utf8').toString('base64');
-  await github('/contents/listings.json', {
-    method: 'PUT', body: JSON.stringify({ message, content, sha, branch: 'main' })
-  });
+async function writeListings(list) {
+  await listingsStore().setJSON('all', list);
 }
 
 async function listingSubmissions() {
@@ -68,30 +48,17 @@ async function listingSubmissions() {
   return (await netlify('/forms/' + form.id + '/submissions?per_page=100')) || [];
 }
 
-async function paidIds() {
-  if (!process.env.STRIPE_KEY) return null;
-  const ids = new Set();
-  let url = 'https://api.stripe.com/v1/checkout/sessions?limit=100&status=complete';
-  for (let page = 0; page < 5 && url; page++) {
-    const res = await fetch(url, { headers: { Authorization: 'Bearer ' + process.env.STRIPE_KEY } });
-    if (!res.ok) return null;
-    const body = await res.json();
-    for (const s of body.data || []) if (s.client_reference_id && s.payment_status === 'paid') ids.add(s.client_reference_id);
-    url = body.has_more && body.data.length
-      ? 'https://api.stripe.com/v1/checkout/sessions?limit=100&status=complete&starting_after=' + body.data[body.data.length - 1].id
-      : null;
-  }
-  return ids;
-}
-
 const clean = (s, max) => String(s ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
 const listingId = (sub) => clean(sub.data?.listing_id, 80).replace(/[^a-zA-Z0-9_-]/g, '');
 
 function photoOf(sub) {
   const p = sub.data?.photo;
   if (!p) return null;
-  if (typeof p === 'string') return p.startsWith('http') ? { url: p, filename: p } : null;
-  return p.url ? { url: p.url, filename: p.filename || '' } : null;
+  // Only accept a real file uploaded through the form. A plain web address typed into the
+  // field (e.g. by a spam bot) is ignored, so approval never fetches an arbitrary URL.
+  if (typeof p !== 'object' || !p.url || !p.filename) return null;
+  try { if (new URL(p.url).protocol !== 'https:') return null; } catch (e) { return null; }
+  return { url: p.url, filename: p.filename };
 }
 
 async function geocode(place) {
@@ -100,26 +67,22 @@ async function geocode(place) {
       headers: { 'User-Agent': 'thesponsordomain.com admin (one lookup per approval)' }
     });
     const r = await res.json();
-    if (r && r[0]) return { lat: Math.round(Number(r[0].lat) * 1e4) / 1e4, lng: Math.round(Number(r[0].lon) * 1e4) / 1e4 };
+    // Rounded to 2 decimal places (about 1 km) so a pin never points at a house
+    if (r && r[0]) return { lat: Math.round(Number(r[0].lat) * 100) / 100, lng: Math.round(Number(r[0].lon) * 100) / 100 };
   } catch (e) { /* no pin if lookup fails */ }
   return null;
 }
 
 async function savePhoto(id, photo) {
   try {
-    const res = await fetch(photo.url);
+    const res = await fetch(photo.url, { redirect: 'follow' });
     if (!res.ok) return null;
-    const type = res.headers.get('content-type') || '';
-    const ext = type.includes('png') ? 'png' : type.includes('webp') ? 'webp' : 'jpg';
-    const buf = Buffer.from(await res.arrayBuffer());
-    if (buf.length > 5 * 1024 * 1024) return null;
-    const path = 'photos/' + id + '.' + ext;
-    const existing = await github('/contents/' + path + '?ref=main');
-    await github('/contents/' + path, {
-      method: 'PUT',
-      body: JSON.stringify({ message: 'Photo for ' + id, content: buf.toString('base64'), branch: 'main', sha: existing?.sha })
-    });
-    return '/' + path;
+    const type = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (!/^image\/(jpeg|png|webp)$/.test(type)) return null;
+    const buf = await res.arrayBuffer();
+    if (buf.byteLength > 5 * 1024 * 1024) return null;
+    await photoStore().set(id, buf, { metadata: { type } });
+    return '/api/photo/' + id;
   } catch (e) { return null; }
 }
 
@@ -128,29 +91,29 @@ export default async (req) => {
   let body;
   try { body = await req.json(); } catch (e) { return json(400, { error: 'Bad request' }); }
   if (!keyOk(body.key)) return json(401, { error: 'This admin link is not valid' });
-  const missing = ['NETLIFY_TOKEN', 'GITHUB_TOKEN'].filter((k) => !process.env[k]);
+  const missing = ['NETLIFY_TOKEN'].filter((k) => !process.env[k]);
   if (missing.length) return json(500, { error: 'Missing settings in Netlify: ' + missing.join(', ') });
 
   try {
     if (body.action === 'list') {
-      const [subs, { list }, paid] = await Promise.all([listingSubmissions(), readListings(), paidIds()]);
+      const [subs, { list }] = await Promise.all([listingSubmissions(), readListings()]);
       const live = new Set(list.map((l) => l.id));
       return json(200, {
-        stripe: paid !== null,
         submissions: subs.map((s) => {
           const id = listingId(s);
           return {
             sid: s.id, id, received: s.created_at, live: live.has(id),
-            paid: paid === null ? null : paid.has(id),
+            under18: s.data?.under18 === 'Yes',
             photo: photoOf(s)?.url || null,
             data: {
               name: s.data?.name, region: s.data?.region, category: s.data?.category, about: s.data?.about,
               seeking: s.data?.seeking, offering: s.data?.offering, public_contact: s.data?.public_contact,
-              email: s.data?.email, website: s.data?.website
+              email: s.data?.email, website: s.data?.website,
+              parent_name: s.data?.parent_name, parent_email: s.data?.parent_email
             }
           };
         }),
-        live: list.map((l) => ({ id: l.id, name: l.name, region: l.region, expires: l.expires }))
+        live: list.map((l) => ({ id: l.id, name: l.name, region: l.region, expires: l.expires, under18: !!l.under18 }))
       });
     }
 
@@ -160,7 +123,7 @@ export default async (req) => {
       if (!sub) return json(404, { error: 'Submission not found' });
       const id = listingId(sub);
       if (!id) return json(400, { error: 'This submission has no listing ID' });
-      const { list, sha } = await readListings();
+      const { list } = await readListings();
       if (list.some((l) => l.id === id)) return json(200, { ok: true, note: 'Already on the site' });
 
       const d = sub.data || {};
@@ -177,7 +140,10 @@ export default async (req) => {
       };
       const web = clean(d.website, 300);
       if (/^https?:\/\//i.test(web)) entry.website = web;
-      const pin = region ? await geocode(region) : null;
+      const minor = d.under18 === 'Yes';
+      if (minor) entry.under18 = true; // private flag: never sent to the public site
+      // No map pin at all for under-18 listings
+      const pin = region && !minor ? await geocode(region) : null;
       if (pin) Object.assign(entry, pin);
       const photo = photoOf(sub);
       if (photo) { const p = await savePhoto(id, photo); if (p) entry.photo = p; }
@@ -185,16 +151,17 @@ export default async (req) => {
       entry.expires = exp.toISOString().slice(0, 10);
 
       list.push(entry);
-      await writeListings(list, sha, 'Approve listing: ' + entry.name);
+      await writeListings(list);
       return json(200, { ok: true, pin: !!pin, photo: !!entry.photo });
     }
 
     if (body.action === 'remove') {
       const id = clean(body.id, 80);
-      const { list, sha } = await readListings();
+      const { list } = await readListings();
       const next = list.filter((l) => l.id !== id);
       if (next.length === list.length) return json(404, { error: 'Not on the site' });
-      await writeListings(next, sha, 'Remove listing: ' + id);
+      await writeListings(next);
+      try { await photoStore().delete(id); } catch (e) { /* no photo */ }
       // Also delete the original sign-up so it doesn't reappear under "Waiting for approval"
       try {
         const subs = await listingSubmissions();

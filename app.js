@@ -1,18 +1,11 @@
-/* The Sponsor Domain — site script
- *
- * ONE THING TO SET: paste your Stripe Payment Link below (Stripe dashboard →
- * Payment Links → your US$10 listing product → Copy link).
- */
-const STRIPE_PAYMENT_LINK = 'https://buy.stripe.com/8x27sKgBbaL94Hg5h99Ve01';
+/* The Sponsor Domain — site script */
 
 const CATEGORIES = ['Athletes & teams', 'Events & community', 'Creators', 'Students & researchers'];
 const TINTS = { 'Athletes & teams': '#0F7B6C', 'Events & community': '#2F5FB3', 'Creators': '#B5577A', 'Students & researchers': '#6B46B0' };
 const DRAFT_KEY = 'tsd-draft';
 
-/* Approved listings and their photos are read straight from GitHub, so approving a
- * sponsee (editing listings.json or adding a photo) needs no Netlify deploy and uses
- * no Netlify credits. New listings appear within about 5 minutes. */
-const DATA_BASE = 'https://raw.githubusercontent.com/marcushnz/thesponsordomain.com/main/';
+/* Approved listings and photos are kept in private Netlify storage and served by
+ * /api/listings and /api/photo/<id>. Approving needs no deploy and uses no build credits. */
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -33,9 +26,7 @@ function safeUrl(u) {
 function photoUrl(p) {
   const s = String(p || '').trim();
   if (!s) return '';
-  const m = s.match(/^\/?(photos\/[A-Za-z0-9._-]+)$/);
-  if (m) return DATA_BASE + m[1];
-  return safeUrl(s);
+  return /^\/api\/photo\/[A-Za-z0-9_-]+$/.test(s) ? s : '';
 }
 
 function avatarHtml(l, cls = 'avatar') {
@@ -48,22 +39,9 @@ function avatarHtml(l, cls = 'avatar') {
 
 async function loadListings() {
   try {
-    let data;
-    try {
-      // GitHub API: always up to date (raw.githubusercontent.com can serve a stale cached copy)
-      const res = await fetch('https://api.github.com/repos/marcushnz/thesponsordomain.com/contents/listings.json?ref=main', { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' } });
-      if (!res.ok) throw new Error('GitHub API ' + res.status);
-      data = await res.json();
-    } catch (e0) { try {
-      const res = await fetch(DATA_BASE + 'listings.json', { cache: 'no-store' });
-      if (!res.ok) throw new Error('GitHub ' + res.status);
-      data = await res.json();
-    } catch (e) {
-      // Fallback: the copy published with the site
-      const res = await fetch('/listings.json', { cache: 'no-store' });
-      if (!res.ok) return [];
-      data = await res.json();
-    } }
+    const res = await fetch('/api/listings', { cache: 'no-store' });
+    if (!res.ok) return [];
+    const data = await res.json();
     const today = new Date().toISOString().slice(0, 10);
     return (Array.isArray(data) ? data : []).filter((l) => !l.expires || l.expires >= today);
   } catch (e) { return []; }
@@ -103,8 +81,10 @@ async function initDirectory() {
     layer.clearLayers();
     const pts = [];
     shown.forEach((l) => {
-      const lat = Number(l.lat), lng = Number(l.lng);
-      if (!isFinite(lat) || !isFinite(lng) || l.lat === undefined || l.lng === undefined) return;
+      if (l.lat === undefined || l.lng === undefined) return;
+      // Pins are shown to about 1 km only
+      const lat = Math.round(Number(l.lat) * 100) / 100, lng = Math.round(Number(l.lng) * 100) / 100;
+      if (!isFinite(lat) || !isFinite(lng)) return;
       pts.push([lat, lng]);
       L.circleMarker([lat, lng], { radius: 9, color: '#fff', weight: 2, fillColor: TINTS[l.category] || '#B5577A', fillOpacity: 1 })
         .bindTooltip(esc(l.name))
@@ -140,6 +120,14 @@ function initListForm() {
   const form = $('#listing-form');
   if (!form) return;
   const idField = form.elements['listing_id'];
+  const minorBox = $('#minor-box');
+  const syncMinor = () => {
+    const yes = form.querySelector('input[name="under18"]:checked')?.value === 'Yes';
+    minorBox.classList.toggle('hidden', !yes);
+    minorBox.querySelectorAll('input').forEach((i) => { i.required = yes; if (!yes) i.value = ''; });
+  };
+  form.querySelectorAll('input[name="under18"]').forEach((r) => r.addEventListener('change', syncMinor));
+  syncMinor();
   form.addEventListener('submit', (e) => {
     const err = $('#form-error');
     if (!form.checkValidity()) { e.preventDefault(); form.reportValidity(); return; }
@@ -152,34 +140,8 @@ function initListForm() {
       about: f['about'].value, seeking: f['seeking'].value, offering: f['offering'].value,
       public_contact: f['public_contact'].value, website: f['website'].value, email: f['email'].value
     });
-    // Netlify Forms takes the submission, then sends the browser on to /pay.html
+    // Netlify Forms takes the submission, then sends the browser on to /thanks.html
   });
-}
-
-/* ---------- Pay ---------- */
-function initPay() {
-  const btn = $('#pay-btn');
-  if (!btn) return;
-  const d = readDraft();
-  if (d) {
-    $('#pv-avatar').outerHTML = avatarHtml(d, 'avatar avatar-lg');
-    $('#pv-name').textContent = d.name;
-    $('#pv-meta').textContent = [d.region, d.category].filter(Boolean).join(' · ');
-    $('#pv-about').textContent = d.about;
-    $('#pv-seeking').textContent = d.seeking || '—';
-    $('#pv-offering').textContent = d.offering || '—';
-    $('#pv-contact').textContent = d.public_contact || '—';
-  } else {
-    $('#preview').classList.add('hidden');
-    $('#no-draft').classList.remove('hidden');
-  }
-  const url = new URL(STRIPE_PAYMENT_LINK);
-  if (d && d.id) url.searchParams.set('client_reference_id', d.id.replace(/[^a-zA-Z0-9_-]/g, ''));
-  if (d && d.email) url.searchParams.set('prefilled_email', d.email);
-  btn.href = url.href;
-  if (STRIPE_PAYMENT_LINK.includes('REPLACE_WITH')) {
-    btn.addEventListener('click', (e) => { e.preventDefault(); alert('Site owner: add your Stripe Payment Link at the top of app.js.'); });
-  }
 }
 
 /* ---------- Thanks ---------- */
@@ -219,6 +181,6 @@ async function initProfile() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  initDirectory(); initListForm(); initPay(); initThanks(); initProfile();
+  initDirectory(); initListForm(); initThanks(); initProfile();
   const y = $('#year'); if (y) y.textContent = new Date().getFullYear();
 });
