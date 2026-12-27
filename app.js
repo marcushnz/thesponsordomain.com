@@ -47,11 +47,24 @@ async function loadListings() {
   } catch (e) { return []; }
 }
 
+/* ---------- Home: listing counts ---------- */
+function showCounts(all) {
+  const n = all.length;
+  const num = $('#listing-count'), label = $('#listing-count-label');
+  if (num) num.textContent = n ? n.toLocaleString('en-NZ') : 'New';
+  if (label) label.textContent = n === 1 ? 'sponsee listed' : n ? 'sponsees listed' : '– be one of the first to list';
+  document.querySelectorAll('[data-count-cat]').forEach((el) => {
+    const c = all.filter((l) => l.category === el.dataset.countCat).length;
+    el.textContent = c + ' listed';
+  });
+}
+
 /* ---------- Home: directory ---------- */
 async function initDirectory() {
   const grid = $('#cards'), empty = $('#empty'), none = $('#no-match'), filters = $('#filters'), search = $('#q');
   if (!grid) return;
   const all = await loadListings();
+  showCounts(all);
   let cat = 'All';
   const params = new URLSearchParams(location.search);
   if (params.get('cat') && CATEGORIES.includes(params.get('cat'))) cat = params.get('cat');

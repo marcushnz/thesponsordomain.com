@@ -231,3 +231,10 @@ legend { font-weight: 600; font-size: 15px; margin-bottom: 10px; padding: 0; }
 .lux-cta p { margin: 12px 0 0; font-size: 18px; color: rgba(255,255,255,0.85); }
 @media (max-width: 1240px) { .lux-cta { margin-left: 24px; margin-right: 24px; } }
 @media (max-width: 600px) { .lux-cta { padding: 36px 24px; } .hero-search button { padding: 0 18px; } }
+
+/* Live listing count */
+.count-badge { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 22px; padding: 10px 20px; border-radius: 999px; background: rgba(231,169,143,0.12); border: 1px solid rgba(231,169,143,0.45); color: var(--ink); text-decoration: none; font-size: 16px; }
+.count-badge:hover { color: var(--ink); background: rgba(231,169,143,0.2); }
+.count-badge strong { font-family: var(--display); font-size: 26px; font-weight: 600; color: var(--green); line-height: 1; }
+.count-dot { width: 9px; height: 9px; border-radius: 50%; background: #5DD39E; box-shadow: 0 0 0 4px rgba(93,211,158,0.2); }
+.jewel small b { font-weight: 600; color: #FFFFFF; letter-spacing: 0.08em; }
