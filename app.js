@@ -6,7 +6,7 @@
 const STRIPE_PAYMENT_LINK = 'https://buy.stripe.com/8x27sKgBbaL94Hg5h99Ve01';
 
 const CATEGORIES = ['Athletes & teams', 'Events & community', 'Creators', 'Students & researchers'];
-const TINTS = { 'Athletes & teams': '#0F6B4B', 'Events & community': '#C77D12', 'Creators': '#15171A', 'Students & researchers': '#5B6BD6' };
+const TINTS = { 'Athletes & teams': '#0F7B6C', 'Events & community': '#2F5FB3', 'Creators': '#B5577A', 'Students & researchers': '#6B46B0' };
 const DRAFT_KEY = 'tsd-draft';
 
 /* Approved listings and their photos are read straight from GitHub, so approving a
@@ -39,7 +39,7 @@ function photoUrl(p) {
 }
 
 function avatarHtml(l, cls = 'avatar') {
-  const tint = TINTS[l.category] || '#0F6B4B';
+  const tint = TINTS[l.category] || '#B5577A';
   const img = photoUrl(l.photo);
   return img
     ? `<div class="${cls}" style="background:${tint}"><img src="${esc(img)}" alt=""></div>`
@@ -106,7 +106,7 @@ async function initDirectory() {
       const lat = Number(l.lat), lng = Number(l.lng);
       if (!isFinite(lat) || !isFinite(lng) || l.lat === undefined || l.lng === undefined) return;
       pts.push([lat, lng]);
-      L.circleMarker([lat, lng], { radius: 9, color: '#fff', weight: 2, fillColor: TINTS[l.category] || '#0F6B4B', fillOpacity: 1 })
+      L.circleMarker([lat, lng], { radius: 9, color: '#fff', weight: 2, fillColor: TINTS[l.category] || '#B5577A', fillOpacity: 1 })
         .bindTooltip(esc(l.name))
         .bindPopup(`<div class="pop"><h3>${esc(l.name)}</h3><p>${esc(l.region)} · ${esc(l.category)}</p>${l.seeking ? `<p>Seeking: ${esc(String(l.seeking).slice(0, 60))}</p>` : ''}<a href="/profile.html?id=${encodeURIComponent(l.id)}">View profile &amp; contact →</a></div>`)
         .addTo(layer);
