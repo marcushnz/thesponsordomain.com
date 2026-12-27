@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /thanks.html
+Disallow: /api/
+
+Sitemap: https://thesponsordomain.com/sitemap.xml
