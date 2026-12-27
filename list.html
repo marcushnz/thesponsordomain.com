@@ -42,11 +42,33 @@
           </div>
         </fieldset>
 
+        <fieldset>
+          <legend>Is this listing for someone under 18?</legend>
+          <div class="type-grid">
+            <label class="type-option"><input type="radio" name="under18" value="No" required><span>No – 18 or over, or a team / group</span></label>
+            <label class="type-option"><input type="radio" name="under18" value="Yes"><span>Yes – under 18</span></label>
+          </div>
+        </fieldset>
+
+        <div id="minor-box" class="note-card hidden" style="display:flex;flex-direction:column;gap:16px">
+          <p style="margin:0"><strong>A parent or guardian must fill in this form.</strong>To keep young people safe, under-18 listings show a first name only (or a team name), never appear as a pin on the map, and should show a parent’s or club’s contact details – not the young person’s own.</p>
+          <div class="grid-2">
+            <label class="field">Parent or guardian’s full name
+              <input type="text" name="parent_name" maxlength="80" autocomplete="name">
+            </label>
+            <label class="field">Parent or guardian’s email (private)
+              <input type="email" name="parent_email" autocomplete="email">
+            </label>
+          </div>
+        </div>
+
         <div class="grid-2">
           <label class="field">Name / team / event
+            <small>Under 18? First name only, or the team’s name.</small>
             <input type="text" name="name" required maxlength="80" placeholder="e.g. Eastside Under-17 Rugby">
           </label>
           <label class="field">Town / city and country
+            <small>Town only – please don’t give a street address.</small>
             <input type="text" name="region" required maxlength="80" placeholder="e.g. Auckland, New Zealand">
           </label>
         </div>
@@ -66,13 +88,13 @@
         </div>
 
         <label class="field">Contact details to show sponsors
-          <small>Shown on your public listing: an email, phone number or social handle.</small>
+          <small>Shown on your public listing: an email, phone number or social handle. For under-18s, use a parent’s or club’s details.</small>
           <input type="text" name="public_contact" required maxlength="120" placeholder="e.g. sponsorship@eastsiderugby.nz">
         </label>
 
         <div class="grid-2">
           <label class="field">Your email (private)
-            <small>For your receipt and listing updates. Not shown publicly.</small>
+            <small>For updates about your listing. Not shown publicly.</small>
             <input type="email" name="email" required autocomplete="email" placeholder="you@example.com">
           </label>
           <label class="field" style="justify-content:flex-end">Website or social link (optional)
@@ -86,7 +108,7 @@
         </label>
 
         <label class="check"><input type="checkbox" name="agree" value="yes" required>
-          <span>I agree to the <a href="/terms.html" target="_blank" rel="noopener">listing terms</a>. If I’m under 18, a parent or guardian is creating this listing with me.</span>
+          <span>I agree to the <a href="/terms.html" target="_blank" rel="noopener">listing terms and privacy statement</a>, and I have the right to share everything in this listing. If it’s for someone under 18, I am their parent or guardian.</span>
         </label>
 
         <p id="form-error" class="error hidden" role="alert">Please fill in the highlighted fields.</p>
@@ -106,14 +128,14 @@
           <li>No commission on any deal</li>
         </ul>
       </div>
-      <div class="note-card"><strong>No payment needed</strong>Listings are free until 30 June 2027. We check every listing before it goes live and email you when it’s up.</div>
+      <div class="note-card"><strong>No payment needed</strong>Listings are free until 30 June 2027. We check every listing by hand before it goes live.</div>
     </aside>
   </div>
 </main>
 
 <footer class="wrap site-footer">
   <span>© <span id="year">2026</span> The Sponsor Domain</span>
-  <nav aria-label="Footer"><a href="/terms.html">Terms</a><a href="/terms.html#privacy">Privacy</a><a href="mailto:hello@thesponsordomain.com">Contact</a></nav>
+  <nav aria-label="Footer"><a href="/terms.html">Terms</a><a href="/terms.html#privacy">Privacy</a><a href="mailto:marcushnz@outlook.co.nz">Contact</a></nav>
 </footer>
 </body>
 </html>
